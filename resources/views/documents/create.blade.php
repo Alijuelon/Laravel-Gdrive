@@ -26,11 +26,39 @@
 
     <div class="container">
         <div class="form-container">
-            <div class="form-group">
-                <label for="folder_structure">Struktur Folder (pisahkan dengan "/")</label>
-                <input type="text" name="folder_structure" class="form-control"
-                    placeholder="Contoh: User1/KategoriA/2025/September">
-            </div>
+            <h2>Buat Struktur Folder</h2>
+            <a href="{{ route('documents.index') }}" class="btn btn-warning mb-3">List Dokumen</a>
+            @if (session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="alert alert-danger">{{ session('error') }}</div>
+            @endif
+
+            <form action="{{ route('folders.store') }}" method="POST">
+                @csrf
+
+                <div class="mb-3">
+                    <label for="parent_folder" class="form-label">Pilih Folder Induk (Opsional)</label>
+                    <select class="form-control" id="parent_folder" name="parent_folder">
+                        <option value="">Folder Induk Baru (Root)</option>
+                        @foreach ($folders as $folder)
+                            <option value="{{ $folder['id'] }}">{{ $folder['name'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="folder_name" class="form-label">Nama Folder Baru</label>
+                    <input type="text" class="form-control" id="folder_name" name="folder_name"
+                        placeholder="Contoh: Arsip" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Buat Folder</button>
+            </form>
+        </div>
+        <hr>
+        <div class="form-container">
 
             <h2 class="text-center mb-4">Unggah Dokumen Baru</h2>
 
@@ -53,11 +81,19 @@
                 </div>
             @endif
 
-            <form action="{{ route('documents.create') }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('documents.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="mb-3">
-                    <label for="folderName" class="form-label">Nama Folder</label>
-                    <input type="text" class="form-control @error('file_name') is-invalid @enderror" id="folderName"
+                    <label for="folderid" class="form-label">Pilih Folder Tujuan</label>
+                    <select name="folderid" id="folderid" class="form-control" required>
+                        @foreach ($folders as $folder)
+                            <option value="{{ $folder['id'] }}">{{ $folder['name'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="file_name" class="form-label">Nama Dokumen</label>
+                    <input type="text" class="form-control @error('file_name') is-invalid @enderror" id="file_name"
                         name="file_name" value="{{ old('file_name') }}" placeholder="Contoh: Laporan Keuangan 2024">
                     @error('file_name')
                         <div class="invalid-feedback">
@@ -66,8 +102,8 @@
                     @enderror
                 </div>
                 <div class="mb-3">
-                    <label for="fileName" class="form-label">Pilih Dokumen</label>
-                    <input class="form-control @error('file') is-invalid @enderror" type="file" id="fileName"
+                    <label for="file" class="form-label">Pilih Dokumen</label>
+                    <input class="form-control @error('file') is-invalid @enderror" type="file" id="file"
                         name="file">
                     <div class="form-text">Format yang diperbolehkan: PDF, DOC, DOCX, XLSX, dsb.</div>
                     @error('file')

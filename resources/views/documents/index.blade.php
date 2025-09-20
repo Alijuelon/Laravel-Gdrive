@@ -14,78 +14,64 @@
         .container {
             margin-top: 50px;
         }
+
+        .folder-list {
+            list-style-type: none;
+            padding-left: 20px;
+        }
+
+        .folder-item {
+            margin-bottom: 10px;
+        }
+
+        .folder-title {
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .document-item {
+            padding-left: 20px;
+            margin-bottom: 5px;
+        }
+
+        .folder-content {
+            display: block; /* Tampilkan secara default */
+        }
     </style>
 </head>
 
 <body>
-
     <div class="container">
-        <h2 class="text-center mb-4">Daftar Dokumen yang Diunggah</h2>
+        <h2>Daftar Dokumen</h2>
 
-        {{-- Pesan Sukses --}}
+        <a href="{{ route('documents.create') }}" class="btn btn-success mb-3">Upload File</a>
+        {{-- <a href="{{ route('documents.createFolderForm') }}" class="btn btn-info mb-3">Buat Folder</a> --}}
+
         @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
+            <div class="alert alert-success">{{ session('success') }}</div>
         @endif
-
-        {{-- Pesan Gagal --}}
         @if (session('error'))
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                {{ session('error') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
+            <div class="alert alert-danger">{{ session('error') }}</div>
         @endif
 
-        <div class="mb-3 d-flex justify-content-between align-items-center">
-            <a href="{{ route('documents.create') }}" class="btn btn-primary">Unggah Dokumen Baru</a>
+        <div class="document-structure">
+            @include('documents.folder-tree', ['folders' => $foldersWithDocuments])
         </div>
-
-        @if ($documents->isEmpty())
-            <div class="alert alert-info text-center" role="alert">
-                Belum ada dokumen yang diunggah.
-            </div>
-        @else
-            <div class="table-responsive">
-                <table class="table table-striped table-hover">
-                    <thead class="table-dark">
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Nama Dokumen</th>
-                            <th scope="col">Tanggal Unggah</th>
-                            <th scope="col">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($documents as $document)
-                            <tr>
-                                <th scope="row">{{ $loop->iteration }}</th>
-                                <td>{{ $document->name }}</td>
-                                <td>{{ $document->created_at->format('d M Y H:i') }}</td>
-                                <td>
-                                    <a href="{{ route('documents.show', $document->id) }}" class="btn btn-info btn-sm">
-                                        Pratinjau
-                                    </a>
-                                    <a href="{{ route('documents.download', $document->id) }}" class="btn btn-success btn-sm">
-                                        Unduh
-                                    </a>
-                                    <form action="{{ route('documents.destroy', $document->id) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Apakah Anda yakin ingin menghapus dokumen ini?')">
-                                            Hapus
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
     </div>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const folderTitles = document.querySelectorAll('.folder-title');
+            folderTitles.forEach(title => {
+                title.addEventListener('click', function() {
+                    const content = this.nextElementSibling;
+                    if (content) {
+                        content.style.display = content.style.display === 'none' ? 'block' : 'none';
+                    }
+                });
+            });
+        });
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
