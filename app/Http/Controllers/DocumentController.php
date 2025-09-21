@@ -15,9 +15,9 @@ class DocumentController extends Controller
     // Token generation method from original code
     protected function token()
     {
-        if (cache()->has('google_drive_access_token')) {
-            return cache()->get('google_drive_access_token');
-        }
+        // if (cache()->has('google_drive_access_token')) {
+        //     return cache()->get('google_drive_access_token');
+        // }
 
         $client_id = config('services.google.client_id');
         $client_secret = config('services.google.client_secret');

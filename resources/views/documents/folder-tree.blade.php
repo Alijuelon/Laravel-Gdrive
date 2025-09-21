@@ -3,33 +3,24 @@
         <li class="folder-item mb-3">
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center p-2">
-                    <button class="btn btn-link text-decoration-none p-0 flex-grow-1 text-start"
-                            type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#folder-{{ $folder->id }}"
-                            aria-expanded="false"
-                            aria-controls="folder-{{ $folder->id }}">
+                    <button class="btn btn-link text-decoration-none p-0 flex-grow-1 text-start" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#folder-{{ $folder->id }}" aria-expanded="false"
+                        aria-controls="folder-{{ $folder->id }}">
                         <i class="fas fa-folder me-2"></i>
                         <span>{{ $folder->name }}</span>
                         <i class="fas fa-chevron-down ms-2 small"></i>
                     </button>
 
                     <div class="btn-group" role="group">
-                        <button class="btn btn-sm btn-outline-primary"
-                                data-bs-toggle="modal"
-                                data-bs-target="#updateFolderModal-{{ $folder->id }}"
-                                title="Edit Folder">
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                            data-bs-target="#updateFolderModal-{{ $folder->id }}" title="Edit Folder">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <form action="{{ route('folders.destroy', $folder->id) }}"
-                              method="POST"
-                              class="d-inline">
+                        <form action="{{ route('folders.destroy', $folder->id) }}" method="POST" class="d-inline">
                             @csrf
                             @method('DELETE')
-                            <button class="btn btn-sm btn-outline-danger"
-                                    type="submit"
-                                    title="Hapus Folder"
-                                    onclick="return confirm('Yakin mau hapus folder ini? Semua isi di dalamnya akan terhapus juga.')">
+                            <button class="btn btn-sm btn-outline-danger" type="submit" title="Hapus Folder"
+                                onclick="return confirm('Yakin mau hapus folder ini? Semua isi di dalamnya akan terhapus juga.')">
                                 <i class="fas fa-trash-alt"></i>
                             </button>
                         </form>
@@ -40,7 +31,8 @@
                     <div class="card-body p-2">
                         @if ($folder->documents->count() > 0)
                             <div class="table-responsive">
-                                <table class="table table-sm table-hover mb-0">
+                                <table class="table table-sm table-hover mb-0 datatable-docs"
+                                    id="docs-table-{{ $folder->id }}">
                                     <thead class="table-light">
                                         <tr>
                                             <th>Nama File</th>
@@ -65,31 +57,27 @@
                                                 <td>
                                                     <div class="btn-group btn-group-sm" role="group">
                                                         <a href="{{ route('documents.show', $doc->id) }}"
-                                                           class="btn btn-outline-info"
-                                                           title="Preview">
+                                                            class="btn btn-outline-info" title="Preview">
                                                             <i class="fas fa-eye"></i>
                                                         </a>
                                                         <a href="{{ route('documents.download', $doc->id) }}"
-                                                           class="btn btn-outline-warning"
-                                                           title="Download">
+                                                            class="btn btn-outline-warning" title="Download">
                                                             <i class="fas fa-download"></i>
                                                         </a>
-                                                        <button type="button"
-                                                                class="btn btn-outline-primary"
-                                                                data-bs-toggle="modal"
-                                                                data-bs-target="#editDocModal{{ $doc->id }}"
-                                                                title="Edit">
+                                                        {{-- Tombol untuk membuka modal update --}}
+                                                        <button type="button" class="btn btn-outline-primary"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#editDocModal{{ $doc->id }}"
+                                                            title="Edit">
                                                             <i class="fas fa-edit"></i>
                                                         </button>
                                                         <form action="{{ route('documents.destroy', $doc->id) }}"
-                                                              method="POST"
-                                                              class="d-inline">
+                                                            method="POST" class="d-inline">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <button class="btn btn-outline-danger"
-                                                                    type="submit"
-                                                                    title="Hapus"
-                                                                    onclick="return confirm('Yakin mau hapus?')">
+                                                            <button class="btn btn-outline-danger" type="submit"
+                                                                title="Hapus"
+                                                                onclick="return confirm('Yakin mau hapus?')">
                                                                 <i class="fas fa-trash-alt"></i>
                                                             </button>
                                                         </form>
@@ -118,3 +106,49 @@
         </li>
     @endforeach
 </ul>
+@foreach ($folder->documents as $doc)
+    <div class="modal fade" id="editDocModal{{ $doc->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form action="{{ route('documents.update', $doc->id) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+                    <div class="modal-header">
+                        <h5 class="modal-title">Update Dokumen</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="file_name_{{ $doc->id }}" class="form-label">Nama File</label>
+                            <input type="text" class="form-control" id="file_name_{{ $doc->id }}"
+                                name="file_name" value="{{ $doc->file_name }}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="verified_{{ $doc->id }}" class="form-label">Status</label>
+                            <select class="form-select" id="verified_{{ $doc->id }}" name="verified">
+                                <option value="1" @if ($doc->verified) selected @endif>Valid</option>
+                                <option value="0" @if (!$doc->verified) selected @endif>Invalid
+                                </option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Pilih Dokumen</label>
+                            <input class="form-control @error('file') is-invalid @enderror" type="file"
+                                id="file" name="file">
+                            <div class="form-text">Format yang diperbolehkan: PDF, DOC, DOCX, XLSX, dsb.</div>
+                            @error('file')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endforeach

@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('folders', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->constrained('users')->onDelete('cascade');
             $table->string('name');
             $table->string('folder_id')->unique();
             $table->string('parent_id')->nullable();

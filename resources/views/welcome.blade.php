@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Unggah Dokumen</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+
     <style>
         body {
             background-color: #f8f9fa;
@@ -49,6 +51,30 @@
             <a href="{{ route('documents.index') }}" class="btn btn-link mt-3">Lihat Semua Dokumen</a>
         </div>
     </div>
+
+    {{-- DataTables JS --}}
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+@push('scripts')
+<script>
+    $(document).ready(function() {
+        $('.datatable-docs').DataTable({
+            pageLength: 5,
+            lengthChange: false,
+            language: {
+                search: "Cari:",
+                zeroRecords: "Tidak ada data ditemukan",
+                info: "Menampilkan _START_ - _END_ dari _TOTAL_ dokumen",
+                paginate: {
+                    previous: "Sebelumnya",
+                    next: "Selanjutnya"
+                }
+            }
+        });
+    });
+</script>
+@endpush
+
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

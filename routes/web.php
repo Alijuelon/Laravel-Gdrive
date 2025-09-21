@@ -20,6 +20,6 @@ Route::put('/documents/{id}', [DocumentController::class, 'update'])->name('docu
 
 // Rute untuk folder
 Route::get('/folders/create', [FolderController::class, 'createFolderForm'])->name('folders.create');
-Route::post('/folders', [FolderController::class, 'createFolderStructure'])->name('folders.store');
+Route::post('/folders/store', [FolderController::class, 'createFolderStructure'])->name('folders.store');
 Route::put('/folders/{id}/update', [FolderController::class, 'update'])->name('folders.update');
 Route::delete('/folders/{id}/destroy', [FolderController::class, 'destroy'])->name('folders.destroy');

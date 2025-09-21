@@ -10,16 +10,17 @@ use Illuminate\Support\Facades\Log;
 
 class FolderController extends Controller
 {
-       // Token generation method from original code
     protected function token()
     {
-        if (cache()->has('google_drive_access_token')) {
-            return cache()->get('google_drive_access_token');
-        }
-
         $client_id = config('services.google.client_id');
         $client_secret = config('services.google.client_secret');
         $refresh_token = config('services.google.refresh_token');
+
+        //         dd([
+        //     'client_id'     => config('services.google.client_id'),
+        //     'client_secret' => config('services.google.client_secret'),
+        //     'refresh_token' => config('services.google.refresh_token'),
+        // ]);
 
         try {
             $response = Http::post('https://oauth2.googleapis.com/token', [
@@ -29,6 +30,7 @@ class FolderController extends Controller
                 'grant_type' => 'refresh_token',
             ]);
 
+            Log::info('Google token response: ' . $response->body());
             $response->throw();
             $accessToken = $response->json('access_token');
             $expiresIn = $response->json('expires_in');
@@ -96,32 +98,54 @@ class FolderController extends Controller
     }
 
     protected function createFolder($folderName, $parentId = null)
+
     {
+
         $accessToken = $this->token();
+
         if (!$accessToken) {
+
             return null;
         }
 
+
+
         $folderMetadata = [
+
             'name' => $folderName,
+
             'mimeType' => 'application/vnd.google-apps.folder'
+
         ];
 
+
+
         if ($parentId) {
+
             $folderMetadata['parents'] = [$parentId];
         }
 
+
+
         try {
+
             $response = Http::withToken($accessToken)
+
                 ->post('https://www.googleapis.com/drive/v3/files', $folderMetadata);
 
+
+
             $response->throw();
+
             return $response->json('id');
         } catch (\Exception $e) {
+
             Log::error('Gagal membuat folder di Google Drive: ' . $e->getMessage());
+
             return null;
         }
     }
+
 
     public function update(Request $request, $id)
     {
@@ -150,7 +174,7 @@ class FolderController extends Controller
 
             return back()->with('success', 'Nama folder berhasil diperbarui.');
         } catch (\Exception $e) {
-            Log::error('Gagal memperbarui folder: ' . $e->getMessage());
+        //  Log::error('Gagal memperbarui folder: ' . $e->getMessage());
             return back()->with('error', 'Terjadi kesalahan saat memperbarui folder. Detail: ' . $e->getMessage());
         }
     }
